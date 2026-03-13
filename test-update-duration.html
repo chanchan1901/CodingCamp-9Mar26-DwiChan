@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test updateDuration Method</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+    .test-section {
+      margin: 20px 0;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    .test-section h3 {
+      margin-top: 0;
+    }
+    button {
+      margin: 5px;
+      padding: 8px 15px;
+      cursor: pointer;
+    }
+    #timer-display {
+      font-size: 48px;
+      font-weight: bold;
+      margin: 20px 0;
+      text-align: center;
+    }
+    .status {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+    }
+    .success {
+      background-color: #d4edda;
+      color: #155724;
+    }
+    .error {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+    .info {
+      background-color: #d1ecf1;
+      color: #0c5460;
+    }
+  </style>
+</head>
+<body>
+  <h1>Test updateDuration() Method</h1>
+  
+  <div id="timer-display">25:00</div>
+  
+  <div class="test-section">
+    <h3>Timer Controls</h3>
+    <button id="timer-start-btn">Start</button>
+    <button id="timer-stop-btn" disabled>Stop</button>
+    <button id="timer-reset-btn">Reset</button>
+    <button id="timer-settings-btn">Settings</button>
+  </div>
+
+  <div id="timer-settings-panel" hidden>
+    <h3>Settings Panel (should be hidden after updateDuration)</h3>
+  </div>
+
+  <div class="test-section">
+    <h3>Test updateDuration() Method</h3>
+    <button onclick="testValidDuration()">Test Valid Duration (1800s = 30min)</button>
+    <button onclick="testMinimumDuration()">Test Minimum (60s = 1min)</button>
+    <button onclick="testMaximumDuration()">Test Maximum (7200s = 120min)</button>
+    <button onclick="testInvalidLow()">Test Invalid Low (30s)</button>
+    <button onclick="testInvalidHigh()">Test Invalid High (8000s)</button>
+    <button onclick="testStopsRunningTimer()">Test Stops Running Timer</button>
+    <button onclick="testHidesSettings()">Test Hides Settings Panel</button>
+    <button onclick="testPersistence()">Test Persistence</button>
+  </div>
+
+  <div id="test-results"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    // Initialize the timer
+    FocusTimer.init();
+
+    function logResult(message, isSuccess) {
+      const resultsDiv = document.getElementById('test-results');
+      const statusDiv = document.createElement('div');
+      statusDiv.className = `status ${isSuccess ? 'success' : 'error'}`;
+      statusDiv.textContent = message;
+      resultsDiv.appendChild(statusDiv);
+    }
+
+    function logInfo(message) {
+      const resultsDiv = document.getElementById('test-results');
+      const statusDiv = document.createElement('div');
+      statusDiv.className = 'status info';
+      statusDiv.textContent = message;
+      resultsDiv.appendChild(statusDiv);
+    }
+
+    function testValidDuration() {
+      logInfo('Testing valid duration (1800s = 30min)...');
+      FocusTimer.updateDuration(1800);
+      
+      const success = FocusTimer.duration === 1800 && 
+                     FocusTimer.remaining === 1800 &&
+                     document.getElementById('timer-display').textContent === '30:00';
+      
+      logResult(
+        success 
+          ? '✓ Valid duration test passed: duration=1800, remaining=1800, display=30:00'
+          : '✗ Valid duration test failed',
+        success
+      );
+    }
+
+    function testMinimumDuration() {
+      logInfo('Testing minimum duration (60s = 1min)...');
+      FocusTimer.updateDuration(60);
+      
+      const success = FocusTimer.duration === 60 && 
+                     FocusTimer.remaining === 60 &&
+                     document.getElementById('timer-display').textContent === '01:00';
+      
+      logResult(
+        success 
+          ? '✓ Minimum duration test passed: duration=60, remaining=60, display=01:00'
+          : '✗ Minimum duration test failed',
+        success
+      );
+    }
+
+    function testMaximumDuration() {
+      logInfo('Testing maximum duration (7200s = 120min)...');
+      FocusTimer.updateDuration(7200);
+      
+      const success = FocusTimer.duration === 7200 && 
+                     FocusTimer.remaining === 7200 &&
+                     document.getElementById('timer-display').textContent === '120:00';
+      
+      logResult(
+        success 
+          ? '✓ Maximum duration test passed: duration=7200, remaining=7200, display=120:00'
+          : '✗ Maximum duration test failed',
+        success
+      );
+    }
+
+    function testInvalidLow() {
+      logInfo('Testing invalid low duration (30s)...');
+      const beforeDuration = FocusTimer.duration;
+      const beforeRemaining = FocusTimer.remaining;
+      
+      FocusTimer.updateDuration(30);
+      
+      const success = FocusTimer.duration === beforeDuration && 
+                     FocusTimer.remaining === beforeRemaining;
+      
+      logResult(
+        success 
+          ? '✓ Invalid low duration test passed: duration unchanged'
+          : '✗ Invalid low duration test failed: duration should not change',
+        success
+      );
+    }
+
+    function testInvalidHigh() {
+      logInfo('Testing invalid high duration (8000s)...');
+      const beforeDuration = FocusTimer.duration;
+      const beforeRemaining = FocusTimer.remaining;
+      
+      FocusTimer.updateDuration(8000);
+      
+      const success = FocusTimer.duration === beforeDuration && 
+                     FocusTimer.remaining === beforeRemaining;
+      
+      logResult(
+        success 
+          ? '✓ Invalid high duration test passed: duration unchanged'
+          : '✗ Invalid high duration test failed: duration should not change',
+        success
+      );
+    }
+
+    function testStopsRunningTimer() {
+      logInfo('Testing that updateDuration stops running timer...');
+      
+      // Start the timer
+      FocusTimer.start();
+      const wasRunning = FocusTimer.isRunning;
+      
+      // Update duration
+      FocusTimer.updateDuration(1800);
+      
+      const success = wasRunning && !FocusTimer.isRunning;
+      
+      logResult(
+        success 
+          ? '✓ Stops running timer test passed: timer was running, now stopped'
+          : '✗ Stops running timer test failed',
+        success
+      );
+    }
+
+    function testHidesSettings() {
+      logInfo('Testing that updateDuration hides settings panel...');
+      
+      // Show settings panel
+      FocusTimer.toggleSettings();
+      const wasVisible = FocusTimer.settingsVisible;
+      
+      // Update duration
+      FocusTimer.updateDuration(1800);
+      
+      const success = wasVisible && 
+                     !FocusTimer.settingsVisible &&
+                     document.getElementById('timer-settings-panel').hidden;
+      
+      logResult(
+        success 
+          ? '✓ Hides settings panel test passed: panel was visible, now hidden'
+          : '✗ Hides settings panel test failed',
+        success
+      );
+    }
+
+    function testPersistence() {
+      logInfo('Testing that updateDuration persists to storage...');
+      
+      // Clear storage first
+      localStorage.clear();
+      
+      // Update duration
+      FocusTimer.updateDuration(2700);
+      
+      // Load from storage
+      const saved = StorageManager.load(StorageManager.KEYS.TIMER_DURATION);
+      
+      const success = saved === 2700;
+      
+      logResult(
+        success 
+          ? '✓ Persistence test passed: duration saved to storage as 2700'
+          : '✗ Persistence test failed: expected 2700, got ' + saved,
+        success
+      );
+    }
+  </script>
+</body>
+</html>

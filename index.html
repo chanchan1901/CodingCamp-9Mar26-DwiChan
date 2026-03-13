@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Productivity Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Main Dashboard Container -->
+  <main class="dashboard" id="dashboard">
+    
+    <!-- Header Section: Greeting Widget -->
+    <header class="greeting-section" id="greeting-section">
+      <button 
+        class="theme-toggle-btn" 
+        id="theme-toggle-btn"
+        aria-label="Toggle dark mode">
+        🌙
+      </button>
+      <div class="greeting-container">
+        <h1 class="greeting-message" id="greeting-message">Good Morning</h1>
+        <p class="current-time" id="current-time">12:00 PM</p>
+        <p class="current-date" id="current-date">Monday, January 1, 2024</p>
+      </div>
+    </header>
+
+    <!-- Widgets Grid Container -->
+    <div class="widgets-grid">
+      
+      <!-- Focus Timer Widget -->
+      <section class="widget timer-widget" id="timer-widget">
+        <h2 class="widget-title">Focus Timer</h2>
+        <div class="timer-container">
+          <div class="timer-display" id="timer-display">25:00</div>
+          <div class="timer-controls">
+            <button 
+              class="btn btn-primary" 
+              id="timer-start-btn" 
+              aria-label="Start timer">
+              Start
+            </button>
+            <button 
+              class="btn btn-secondary" 
+              id="timer-stop-btn" 
+              aria-label="Stop timer" 
+              disabled>
+              Stop
+            </button>
+            <button 
+              class="btn btn-secondary" 
+              id="timer-reset-btn" 
+              aria-label="Reset timer">
+              Reset
+            </button>
+            <button 
+              class="btn btn-secondary" 
+              id="timer-settings-btn" 
+              aria-label="Timer settings">
+              ⚙️
+            </button>
+          </div>
+          
+          <!-- Timer Settings Panel -->
+          <div class="timer-settings-panel" id="timer-settings-panel" hidden>
+            <h3 class="settings-title">Timer Duration</h3>
+            
+            <div class="preset-buttons">
+              <button class="btn-preset" id="preset-15" data-minutes="15">15 min</button>
+              <button class="btn-preset" id="preset-25" data-minutes="25">25 min</button>
+              <button class="btn-preset" id="preset-30" data-minutes="30">30 min</button>
+              <button class="btn-preset" id="preset-45" data-minutes="45">45 min</button>
+            </div>
+            
+            <div class="custom-duration">
+              <label for="custom-duration-input">Custom (1-120 min):</label>
+              <div class="custom-input-group">
+                <input 
+                  type="number" 
+                  id="custom-duration-input" 
+                  min="1" 
+                  max="120" 
+                  placeholder="25"
+                  aria-label="Custom timer duration in minutes">
+                <button class="btn btn-apply" id="custom-apply-btn">Apply</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- To-Do List Widget -->
+      <section class="widget tasks-widget" id="tasks-widget">
+        <h2 class="widget-title">To-Do List</h2>
+        <div class="tasks-container">
+          <!-- Sort Controls -->
+          <div class="task-sort-controls">
+            <label for="task-sort-select">Sort by:</label>
+            <select id="task-sort-select" class="task-sort-select" aria-label="Sort tasks by">
+              <option value="createdAt">Date Created</option>
+              <option value="status">Status</option>
+              <option value="alphabetical">A-Z</option>
+            </select>
+            <button 
+              id="task-sort-order-btn" 
+              class="btn-icon btn-sort-order" 
+              aria-label="Toggle sort order"
+              title="Toggle ascending/descending">
+              ↑
+            </button>
+          </div>
+          
+          <!-- Task Input Form -->
+          <form class="task-form" id="task-form">
+            <div class="input-group">
+              <input 
+                type="text" 
+                class="task-input" 
+                id="task-input" 
+                placeholder="Add a new task..." 
+                maxlength="500"
+                aria-label="New task description"
+                autocomplete="off">
+              <button 
+                type="submit" 
+                class="btn btn-add" 
+                aria-label="Add task">
+                Add
+              </button>
+            </div>
+          </form>
+          
+          <!-- Task List -->
+          <ul class="task-list" id="task-list" role="list">
+            <!-- Tasks will be dynamically inserted here -->
+            <!-- Example task structure:
+            <li class="task-item" data-task-id="1">
+              <div class="task-content">
+                <input 
+                  type="checkbox" 
+                  class="task-checkbox" 
+                  id="task-checkbox-1"
+                  aria-label="Mark task as complete">
+                <label class="task-text" for="task-checkbox-1">
+                  Example task text
+                </label>
+              </div>
+              <div class="task-actions">
+                <button 
+                  class="btn-icon btn-edit" 
+                  aria-label="Edit task">
+                  ✏️
+                </button>
+                <button 
+                  class="btn-icon btn-delete" 
+                  aria-label="Delete task">
+                  🗑️
+                </button>
+              </div>
+            </li>
+            -->
+          </ul>
+          
+          <!-- Empty State Message -->
+          <p class="empty-message" id="tasks-empty-message">
+            No tasks yet. Add one to get started!
+          </p>
+        </div>
+      </section>
+
+      <!-- Quick Links Widget -->
+      <section class="widget links-widget" id="links-widget">
+        <h2 class="widget-title">Quick Links</h2>
+        <div class="links-container">
+          <!-- Link Input Form -->
+          <form class="link-form" id="link-form">
+            <div class="input-group-vertical">
+              <input 
+                type="text" 
+                class="link-name-input" 
+                id="link-name-input" 
+                placeholder="Link name..." 
+                maxlength="100"
+                aria-label="Link name"
+                autocomplete="off">
+              <input 
+                type="text" 
+                class="link-url-input" 
+                id="link-url-input" 
+                placeholder="URL (e.g., github.com)..." 
+                aria-label="Link URL"
+                autocomplete="off">
+              <button 
+                type="submit" 
+                class="btn btn-add" 
+                aria-label="Add link">
+                Add Link
+              </button>
+            </div>
+          </form>
+          
+          <!-- Links List -->
+          <ul class="links-list" id="links-list" role="list">
+            <!-- Links will be dynamically inserted here -->
+            <!-- Example link structure:
+            <li class="link-item" data-link-id="1">
+              <a 
+                href="https://github.com" 
+                class="link-anchor" 
+                target="_blank" 
+                rel="noopener noreferrer">
+                <span class="link-name">GitHub</span>
+                <span class="link-url">github.com</span>
+              </a>
+              <button 
+                class="btn-icon btn-delete" 
+                aria-label="Delete link">
+                🗑️
+              </button>
+            </li>
+            -->
+          </ul>
+          
+          <!-- Empty State Message -->
+          <p class="empty-message" id="links-empty-message">
+            No links yet. Add your favorites!
+          </p>
+        </div>
+      </section>
+
+    </div> <!-- End widgets-grid -->
+
+  </main> <!-- End dashboard -->
+
+  <!-- JavaScript -->
+  <script src="js/app.js"></script>
+</body>
+</html>

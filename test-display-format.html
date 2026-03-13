@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Display Format</title>
+</head>
+<body>
+  <h1>Timer Display Format Test</h1>
+  <div id="timer-display">00:00</div>
+  <div id="test-results"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    // Test cases for display formatting
+    const testCases = [
+      { seconds: 60, expected: '01:00', description: '1 minute (< 60 min, 2-digit with leading zero)' },
+      { seconds: 540, expected: '09:00', description: '9 minutes (< 60 min, 2-digit with leading zero)' },
+      { seconds: 600, expected: '10:00', description: '10 minutes (< 60 min, 2-digit)' },
+      { seconds: 1500, expected: '25:00', description: '25 minutes (< 60 min, 2-digit)' },
+      { seconds: 3540, expected: '59:00', description: '59 minutes (< 60 min, 2-digit)' },
+      { seconds: 3600, expected: '60:00', description: '60 minutes (>= 60 min, no leading zero)' },
+      { seconds: 5400, expected: '90:00', description: '90 minutes (>= 60 min, 2-digit no leading zero)' },
+      { seconds: 7200, expected: '120:00', description: '120 minutes (>= 60 min, 3-digit)' },
+      { seconds: 3659, expected: '60:59', description: '60:59 (>= 60 min with seconds)' },
+      { seconds: 7199, expected: '119:59', description: '119:59 (max duration with seconds)' }
+    ];
+
+    // Initialize FocusTimer
+    FocusTimer.init();
+
+    // Run tests
+    const resultsDiv = document.getElementById('test-results');
+    let allPassed = true;
+
+    testCases.forEach(({ seconds, expected, description }) => {
+      FocusTimer.remaining = seconds;
+      FocusTimer.updateDisplay();
+      const actual = FocusTimer.elements.display.textContent;
+      const passed = actual === expected;
+      allPassed = allPassed && passed;
+
+      const resultDiv = document.createElement('div');
+      resultDiv.style.padding = '5px';
+      resultDiv.style.marginBottom = '5px';
+      resultDiv.style.backgroundColor = passed ? '#d4edda' : '#f8d7da';
+      resultDiv.style.border = `1px solid ${passed ? '#c3e6cb' : '#f5c6cb'}`;
+      resultDiv.innerHTML = `
+        <strong>${passed ? '✓ PASS' : '✗ FAIL'}</strong>: ${description}<br>
+        Expected: ${expected}, Got: ${actual}
+      `;
+      resultsDiv.appendChild(resultDiv);
+    });
+
+    // Summary
+    const summaryDiv = document.createElement('div');
+    summaryDiv.style.marginTop = '20px';
+    summaryDiv.style.padding = '10px';
+    summaryDiv.style.fontWeight = 'bold';
+    summaryDiv.style.backgroundColor = allPassed ? '#d4edda' : '#f8d7da';
+    summaryDiv.textContent = allPassed ? 'All tests passed!' : 'Some tests failed!';
+    resultsDiv.appendChild(summaryDiv);
+  </script>
+</body>
+</html>

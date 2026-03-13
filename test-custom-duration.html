@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Custom Duration Application</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    body {
+      padding: 2rem;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .test-container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 2rem;
+      background: var(--widget-background);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+    }
+    .timer-display {
+      font-size: 3rem;
+      text-align: center;
+      margin: 1rem 0;
+      font-weight: bold;
+      color: var(--primary-color);
+    }
+    .custom-duration {
+      margin-top: 1rem;
+    }
+    .custom-input-group {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    #custom-duration-input {
+      flex: 1;
+      padding: 0.5rem;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-size: 1rem;
+    }
+    .btn-apply {
+      padding: 0.5rem 1rem;
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .btn-apply:hover {
+      background: var(--primary-hover);
+    }
+    .test-info {
+      margin-top: 2rem;
+      padding: 1rem;
+      background: var(--background-color);
+      border-radius: 4px;
+    }
+    .test-info h3 {
+      margin-top: 0;
+    }
+    .test-info ul {
+      margin: 0.5rem 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="test-container">
+    <h1>Test Custom Duration Application</h1>
+    
+    <div id="timer-display" class="timer-display">25:00</div>
+    
+    <div class="custom-duration">
+      <label for="custom-duration-input">Custom Duration (1-120 min):</label>
+      <div class="custom-input-group">
+        <input 
+          type="number" 
+          id="custom-duration-input" 
+          min="1" 
+          max="120" 
+          placeholder="25"
+          aria-label="Custom timer duration in minutes">
+        <button class="btn btn-apply" id="custom-apply-btn">Apply</button>
+      </div>
+    </div>
+    
+    <div id="timer-settings-panel" hidden></div>
+    
+    <div class="test-info">
+      <h3>Test Cases:</h3>
+      <ul>
+        <li><strong>Valid inputs:</strong> Try 1, 25, 45, 60, 120 (should update display and clear input)</li>
+        <li><strong>Invalid - too low:</strong> Try 0, -5 (should show error message)</li>
+        <li><strong>Invalid - too high:</strong> Try 121, 150 (should show error message)</li>
+        <li><strong>Invalid - non-numeric:</strong> Try "abc", "25.5" (should show error message)</li>
+        <li><strong>Invalid - empty:</strong> Leave blank and click Apply (should show error message)</li>
+      </ul>
+      
+      <h3>Expected Behavior:</h3>
+      <ul>
+        <li>Valid input: Display updates to MM:SS format, input clears, no error</li>
+        <li>Invalid input: Error message appears, input gets red border, focus stays on input</li>
+        <li>After error, valid input: Error clears, display updates correctly</li>
+      </ul>
+    </div>
+  </div>
+  
+  <script type="module">
+    // Load app.js code
+    import fs from 'fs';
+    
+    // Inline the FocusTimer code for testing
+    const StorageManager = {
+      KEYS: {
+        TIMER_DURATION: 'productivity-dashboard-timer-duration'
+      },
+      save(key, data) {
+        try {
+          localStorage.setItem(key, JSON.stringify(data));
+          return true;
+        } catch (e) {
+          console.error('Failed to save:', e);
+          return false;
+        }
+      },
+      load(key) {
+        try {
+          const data = localStorage.getItem(key);
+          if (!data) return null;
+          return JSON.parse(data);
+        } catch (e) {
+          console.error('Failed to load:', e);
+          return null;
+        }
+      }
+    };
+    
+    const FocusTimer = {
+      duration: 1500,
+      remaining: 1500,
+      isRunning: false,
+      intervalId: null,
+      settingsVisible: false,
+      
+      elements: {
+        display: null,
+        customInput: null,
+        customApply: null,
+        settingsPanel: null
+      },
+      
+      init() {
+        this.elements.display = document.getElementById('timer-display');
+        this.elements.customInput = document.getElementById('custom-duration-input');
+        this.elements.customApply = document.getElementById('custom-apply-btn');
+        this.elements.settingsPanel = document.getElementById('timer-settings-panel');
+        
+        if (this.elements.customApply) {
+          this.elements.customApply.addEventListener('click', () => this.applyCustomDuration());
+        }
+        
+        this.updateDisplay();
+      },
+      
+      updateDisplay() {
+        if (!this.elements.display) return;
+        const minutes = Math.floor(this.remaining / 60);
+        const seconds = this.remaining % 60;
+        const minutesStr = minutes < 10 ? '0' + minutes : minutes;
+        const secondsStr = seconds < 10 ? '0' + seconds : seconds;
+        this.elements.display.textContent = `${minutesStr}:${secondsStr}`;
+      },
+      
+      saveDuration() {
+        try {
+          StorageManager.save(StorageManager.KEYS.TIMER_DURATION, this.duration);
+        } catch (e) {
+          console.error('Error saving duration:', e);
+        }
+      },
+      
+      validateCustomInput(minutes) {
+        if (isNaN(minutes)) return false;
+        if (minutes !== Math.floor(minutes)) return false;
+        if (minutes < 1 || minutes > 120) return false;
+        return true;
+      },
+      
+      applyCustomDuration() {
+        if (!this.elements.customInput) return;
+        
+        const inputValue = this.elements.customInput.value;
+        const minutes = parseInt(inputValue, 10);
+        const isValid = this.validateCustomInput(minutes);
+        
+        if (!isValid) {
+          this.showCustomInputError('Please enter a number between 1 and 120');
+          this.elements.customInput.classList.add('input-error');
+          this.elements.customInput.focus();
+          return;
+        }
+        
+        const seconds = minutes * 60;
+        this.duration = seconds;
+        this.remaining = seconds;
+        this.updateDisplay();
+        this.saveDuration();
+        
+        if (this.elements.settingsPanel) {
+          this.settingsVisible = false;
+          this.elements.settingsPanel.hidden = true;
+        }
+        
+        this.elements.customInput.value = '';
+        this.elements.customInput.classList.remove('input-error');
+        this.hideCustomInputError();
+      },
+      
+      showCustomInputError(message) {
+        let errorElement = document.getElementById('custom-input-error');
+        
+        if (!errorElement) {
+          errorElement = document.createElement('div');
+          errorElement.id = 'custom-input-error';
+          errorElement.className = 'error-message';
+          errorElement.setAttribute('role', 'alert');
+          
+          const customDuration = this.elements.customInput.closest('.custom-duration');
+          if (customDuration) {
+            customDuration.appendChild(errorElement);
+          }
+        }
+        
+        errorElement.textContent = message;
+        errorElement.style.display = 'block';
+      },
+      
+      hideCustomInputError() {
+        const errorElement = document.getElementById('custom-input-error');
+        if (errorElement) {
+          errorElement.style.display = 'none';
+        }
+      }
+    };
+    
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', () => {
+      FocusTimer.init();
+      console.log('FocusTimer initialized. Try entering different values!');
+    });
+  </script>
+</body>
+</html>

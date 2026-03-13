@@ -1,0 +1,16 @@
+{
+  "name": "productivity-dashboard",
+  "version": "1.0.0",
+  "description": "A lightweight productivity dashboard with vanilla JavaScript",
+  "type": "module",
+  "scripts": {
+    "test": "vitest --run",
+    "test:watch": "vitest",
+    "test:property": "vitest --run tests/property"
+  },
+  "devDependencies": {
+    "fast-check": "^3.15.0",
+    "jsdom": "^23.2.0",
+    "vitest": "^1.2.0"
+  }
+}

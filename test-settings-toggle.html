@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings Toggle Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .timer-container {
+      border: 1px solid #ccc;
+      padding: 20px;
+      border-radius: 8px;
+    }
+    .timer-display {
+      font-size: 48px;
+      text-align: center;
+      margin: 20px 0;
+    }
+    .timer-controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .timer-settings-panel {
+      border: 1px solid #ddd;
+      padding: 15px;
+      border-radius: 4px;
+      background: #f9f9f9;
+      margin-top: 20px;
+    }
+    .timer-settings-panel[hidden] {
+      display: none;
+    }
+    .settings-title {
+      margin-top: 0;
+    }
+    .preset-buttons {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .btn-preset {
+      flex: 1;
+      padding: 8px;
+    }
+    .custom-duration label {
+      display: block;
+      margin-bottom: 5px;
+    }
+    .custom-input-group {
+      display: flex;
+      gap: 10px;
+    }
+    .custom-input-group input {
+      flex: 1;
+      padding: 8px;
+    }
+    .status {
+      margin-top: 20px;
+      padding: 10px;
+      background: #e8f5e9;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Settings Toggle Test</h1>
+  
+  <div class="timer-container">
+    <div class="timer-display" id="timer-display">25:00</div>
+    
+    <div class="timer-controls">
+      <button id="timer-start-btn">Start</button>
+      <button id="timer-stop-btn" disabled>Stop</button>
+      <button id="timer-reset-btn">Reset</button>
+      <button id="timer-settings-btn">⚙️ Settings</button>
+    </div>
+    
+    <!-- Timer Settings Panel -->
+    <div class="timer-settings-panel" id="timer-settings-panel" hidden>
+      <h3 class="settings-title">Timer Duration</h3>
+      
+      <div class="preset-buttons">
+        <button class="btn-preset" id="preset-15">15 min</button>
+        <button class="btn-preset" id="preset-25">25 min</button>
+        <button class="btn-preset" id="preset-30">30 min</button>
+        <button class="btn-preset" id="preset-45">45 min</button>
+      </div>
+      
+      <div class="custom-duration">
+        <label for="custom-duration-input">Custom (1-120 min):</label>
+        <div class="custom-input-group">
+          <input 
+            type="number" 
+            id="custom-duration-input" 
+            min="1" 
+            max="120" 
+            placeholder="25">
+          <button id="custom-apply-btn">Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="status">
+    <h3>Test Status</h3>
+    <p><strong>Settings Visible:</strong> <span id="status-visible">false</span></p>
+    <p><strong>Panel Hidden Attribute:</strong> <span id="status-hidden">true</span></p>
+    <p><strong>Toggle Count:</strong> <span id="toggle-count">0</span></p>
+  </div>
+  
+  <script src="js/app.js"></script>
+  <script>
+    // Initialize the timer
+    FocusTimer.init();
+    
+    let toggleCount = 0;
+    
+    // Update status display
+    function updateStatus() {
+      document.getElementById('status-visible').textContent = FocusTimer.settingsVisible;
+      document.getElementById('status-hidden').textContent = FocusTimer.elements.settingsPanel.hidden;
+      document.getElementById('toggle-count').textContent = toggleCount;
+    }
+    
+    // Monitor settings button clicks
+    document.getElementById('timer-settings-btn').addEventListener('click', () => {
+      toggleCount++;
+      setTimeout(updateStatus, 10); // Update after toggle completes
+    });
+    
+    // Initial status
+    updateStatus();
+    
+    console.log('Test page loaded. Click the settings button to test toggle functionality.');
+    console.log('Initial state:', {
+      settingsVisible: FocusTimer.settingsVisible,
+      panelHidden: FocusTimer.elements.settingsPanel.hidden
+    });
+  </script>
+</body>
+</html>

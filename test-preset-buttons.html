@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Preset Buttons</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .timer-display {
+      font-size: 48px;
+      font-weight: bold;
+      text-align: center;
+      margin: 20px 0;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .preset-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    .settings-panel {
+      border: 1px solid #ccc;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 8px;
+    }
+    .log {
+      background: #f5f5f5;
+      padding: 10px;
+      margin: 20px 0;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 12px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>Preset Button Test</h1>
+  
+  <div class="timer-display" id="timer-display">25:00</div>
+  
+  <div class="controls">
+    <button id="timer-start-btn">Start</button>
+    <button id="timer-stop-btn" disabled>Stop</button>
+    <button id="timer-reset-btn">Reset</button>
+    <button id="timer-settings-btn">Settings</button>
+  </div>
+  
+  <div class="settings-panel" id="timer-settings-panel" hidden>
+    <h3>Timer Duration</h3>
+    <div class="preset-buttons">
+      <button class="btn-preset" id="preset-15">15 min</button>
+      <button class="btn-preset" id="preset-25">25 min</button>
+      <button class="btn-preset" id="preset-30">30 min</button>
+      <button class="btn-preset" id="preset-45">45 min</button>
+    </div>
+  </div>
+  
+  <div class="log" id="log">
+    <strong>Event Log:</strong><br>
+  </div>
+  
+  <script src="js/app.js"></script>
+  <script>
+    // Add logging to track events
+    const log = document.getElementById('log');
+    
+    function addLog(message) {
+      const timestamp = new Date().toLocaleTimeString();
+      log.innerHTML += `[${timestamp}] ${message}<br>`;
+      log.scrollTop = log.scrollHeight;
+    }
+    
+    // Override applyPreset to add logging
+    const originalApplyPreset = FocusTimer.applyPreset;
+    FocusTimer.applyPreset = function(minutes) {
+      addLog(`applyPreset(${minutes}) called`);
+      addLog(`Before: duration=${this.duration}, remaining=${this.remaining}, isRunning=${this.isRunning}`);
+      originalApplyPreset.call(this, minutes);
+      addLog(`After: duration=${this.duration}, remaining=${this.remaining}, isRunning=${this.isRunning}`);
+      addLog(`Display: ${this.elements.display.textContent}`);
+      addLog(`Settings visible: ${this.settingsVisible}`);
+      addLog('---');
+    };
+    
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      addLog('Page loaded, initializing FocusTimer...');
+      FocusTimer.init();
+      addLog(`Initialized: duration=${FocusTimer.duration}, remaining=${FocusTimer.remaining}`);
+      addLog('---');
+    });
+  </script>
+</body>
+</html>
